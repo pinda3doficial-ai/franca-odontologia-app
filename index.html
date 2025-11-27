@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>França Odontologia - Gestão de Carnês</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .admin-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .admin-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .parcela-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .parcela-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .parcela-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .parcela-actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .patient-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .patient-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .patient-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .resumo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .resumo-item h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .resumo-item p {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .parcela-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .parcela-actions {
+                width: 100%;
+            }
+
+            .parcela-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦷 França Odontologia</h1>
+            <p>Sistema de Gestão de Carnês</p>
+            <button class="admin-btn" onclick="showAdminLogin()">⚙️</button>
+        </div>
+
+        <!-- Tela de Login Paciente -->
+        <div id="loginScreen" class="card">
+            <h2 style="margin-bottom: 20px;">Login do Paciente</h2>
+            <div class="form-group">
+                <label>CPF ou RG</label>
+                <input type="text" id="loginDoc" placeholder="Digite seu CPF ou RG">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginPass" placeholder="Digite sua senha">
+            </div>
+            <button class="btn" onclick="loginPaciente()">Entrar</button>
+            <p id="loginError" style="color: red; margin-top: 10px; display: none;"></p>
+        </div>
+
+        <!-- Tela de Login Admin -->
+        <div id="adminLoginScreen" class="card hidden">
+            <h2 style="margin-bottom: 20px;">Login Administrativo</h2>
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="adminUser" placeholder="Digite o usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="adminPass" placeholder="Digite a senha">
+            </div>
+            <button class="btn" onclick="loginAdmin()">Entrar como Admin</button>
+            <button class="btn btn-secondary" onclick="backToLogin()">Voltar</button>
+            <p id="adminError" style="color: red; margin-top: 10px; display: none;"></p>
+        </div>
+
+        <!-- Área do Paciente -->
+        <div id="patientArea" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Meu Carnê</h2>
+                    <button class="btn" style="width: auto;" onclick="logout()">Sair</button>
+                </div>
+                <div id="patientCarne"></div>
+            </div>
+        </div>
+
+        <!-- Área Administrativa -->
+        <div id="adminArea" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Painel Administrativo</h2>
+                    <button class="btn" style="width: auto;" onclick="logout()">Sair</button>
+                </div>
+
+                <div class="resumo" id="resumoGeral"></div>
+
+                <div style="margin-bottom: 20px;">
+                    <button class="btn" onclick="toggleNovoCarne()">➕ Novo Carnê</button>
+                </div>
+
+                <!-- Formulário Novo Carnê -->
+                <div id="formNovoCarne" class="hidden" style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3 style="margin-bottom: 20px;">Criar Novo Carnê</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nome Completo</label>
+                            <input type="text" id="newNome">
+                        </div>
+                        <div class="form-group">
+                            <label>CPF ou RG</label>
+                            <input type="text" id="newDoc">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Senha</label>
+                            <input type="password" id="newSenha">
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Total (R$)</label>
+                            <input type="number" id="newValor" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número de Parcelas</label>
+                            <input type="number" id="newParcelas" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Data Primeira Parcela</label>
+                            <input type="date" id="newDataInicio">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="criarCarne()">Criar Carnê</button>
+                    <button class="btn btn-secondary" onclick="toggleNovoCarne()">Cancelar</button>
+                </div>
+
+                <!-- Busca -->
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar paciente por nome..." onkeyup="buscarPacientes()">
+                </div>
+
+                <!-- Lista de Pacientes -->
+                <div id="patientList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let isAdmin = false;
+        let carnesData = [];
+
+        // Inicializar
+        function init() {
+            loadData();
+            showLoginScreen();
+        }
+
+        // Carregar dados do localStorage
+        function loadData() {
+            try {
+                const data = localStorage.getItem('franca-carnes');
+                if (data) {
+                    carnesData = JSON.parse(data);
+                } else {
+                    carnesData = [];
+                }
+            } catch (error) {
+                console.log('Nenhum dado encontrado, iniciando vazio');
+                carnesData = [];
+            }
+        }
+
+        // Salvar dados no localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('franca-carnes', JSON.stringify(carnesData));
+            } catch (error) {
+                console.error('Erro ao salvar dados:', error);
+                alert('Erro ao salvar dados. Por favor, tente novamente.');
+            }
+        }
+
+        // Mostrar tela de login
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('patientArea').classList.add('hidden');
+            document.getElementById('adminArea').classList.add('hidden');
+        }
+
+        // Mostrar login admin
+        function showAdminLogin() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminLoginScreen').classList.remove('hidden');
+        }
+
+        // Voltar para login
+        function backToLogin() {
+            showLoginScreen();
+        }
+
+        // Login paciente
+        function loginPaciente() {
+            const doc = document.getElementById('loginDoc').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            const errorEl = document.getElementById('loginError');
+
+            if (!doc || !pass) {
+                errorEl.textContent = 'Preencha todos os campos';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const carne = carnesData.find(c => c.documento === doc && c.senha === pass);
+
+            if (carne) {
+                currentUser = carne;
+                isAdmin = false;
+                showPatientArea();
+            } else {
+                errorEl.textContent = 'Documento ou senha incorretos';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        // Login admin
+        function loginAdmin() {
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            const errorEl = document.getElementById('adminError');
+
+            if (user === 'admin' && pass === 'franca2024') {
+                isAdmin = true;
+                currentUser = null;
+                showAdminArea();
+            } else {
+                errorEl.textContent = 'Usuário ou senha incorretos';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            document.getElementById('loginDoc').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            showLoginScreen();
+        }
+
+        // Mostrar área do paciente
+        function showPatientArea() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('adminArea').classList.add('hidden');
+            document.getElementById('patientArea').classList.remove('hidden');
+            renderPatientCarne();
+        }
+
+        // Renderizar carnê do paciente
+        function renderPatientCarne() {
+            const container = document.getElementById('patientCarne');
+            const carne = currentUser;
+
+            const pagas = carne.parcelas.filter(p => p.paga).length;
+            const total = carne.parcelas.length;
+            const valorPago = carne.parcelas.filter(p => p.paga).reduce((sum, p) => sum + p.valor, 0);
+
+            let html = `
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3>${carne.nome}</h3>
+                    <p><strong>Documento:</strong> ${carne.documento}</p>
+                    <p><strong>Valor Total:</strong> R$ ${carne.valorTotal.toFixed(2)}</p>
+                    <p><strong>Parcelas Pagas:</strong> ${pagas} de ${total}</p>
+                    <p><strong>Valor Pago:</strong> R$ ${valorPago.toFixed(2)}</p>
+                </div>
+                <h3 style="margin-bottom: 15px;">Parcelas</h3>
+            `;
+
+            carne.parcelas.forEach((parcela, index) => {
+                const status = getParcelaStatus(parcela);
+                const badgeClass = status === 'Quitado' ? 'badge-success' : status === 'Atrasado' ? 'badge-danger' : 'badge-warning';
+                
+                html += `
+                    <div class="parcela-item">
+                        <div class="parcela-info">
+                            <strong>Parcela ${index + 1}/${total}</strong><br>
+                            <span>Vencimento: ${formatDate(parcela.vencimento)}</span><br>
+                            <span>Valor: R$ ${parcela.valor.toFixed(2)}</span><br>
+                            <span class="badge ${badgeClass}">${status}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Mostrar área admin
+        function showAdminArea() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('patientArea').classList.add('hidden');
+            document.getElementById('adminArea').classList.remove('hidden');
+            renderAdminArea();
+        }
+
+        // Renderizar área admin
+        function renderAdminArea() {
+            renderResumo();
+            renderPatientList();
+        }
+
+        // Renderizar resumo geral
+        function renderResumo() {
+            const container = document.getElementById('resumoGeral');
+            
+            const totalCarnes = carnesData.length;
+            const totalReceber = carnesData.reduce((sum, c) => sum + c.valorTotal, 0);
+            const totalRecebido = carnesData.reduce((sum, c) => {
+                return sum + c.parcelas.filter(p => p.paga).reduce((s, p) => s + p.valor, 0);
+            }, 0);
+            const totalPendente = totalReceber - totalRecebido;
+
+            container.innerHTML = `
+                <h3>Resumo Geral</h3>
+                <div class="resumo-grid">
+                    <div class="resumo-item">
+                        <h3>${totalCarnes}</h3>
+                        <p>Carnês Ativos</p>
+                    </div>
+                    <div class="resumo-item">
+                        <h3>R$ ${totalReceber.toFixed(2)}</h3>
+                        <p>Total a Receber</p>
+                    </div>
+                    <div class="resumo-item">
+                        <h3>R$ ${totalRecebido.toFixed(2)}</h3>
+                        <p>Total Recebido</p>
+                    </div>
+                    <div class="resumo-item">
+                        <h3>R$ ${totalPendente.toFixed(2)}</h3>
+                        <p>Total Pendente</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar lista de pacientes
+        function renderPatientList(searchTerm = '') {
+            const container = document.getElementById('patientList');
+            
+            let filteredCarnes = carnesData;
+            if (searchTerm) {
+                filteredCarnes = carnesData.filter(c => 
+                    c.nome.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            if (filteredCarnes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Nenhum paciente encontrado</p>';
+                return;
+            }
+
+            let html = '<div class="patient-list">';
+            
+            filteredCarnes.forEach(carne => {
+                const pagas = carne.parcelas.filter(p => p.paga).length;
+                const total = carne.parcelas.length;
+                const atrasadas = carne.parcelas.filter(p => !p.paga && new Date(p.vencimento) < new Date()).length;
+                
+                html += `
+                    <div class="patient-card" onclick="viewCarne('${carne.documento}')">
+                        <h3>${carne.nome}</h3>
+                        <p><strong>Doc:</strong> ${carne.documento}</p>
+                        <p><strong>Valor:</strong> R$ ${carne.valorTotal.toFixed(2)}</p>
+                        <p><strong>Parcelas:</strong> ${pagas}/${total} pagas</p>
+                        ${atrasadas > 0 ? `<span class="badge badge-danger">${atrasadas} atrasada(s)</span>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Visualizar carnê específico
+        function viewCarne(documento) {
+            const carne = carnesData.find(c => c.documento === documento);
+            if (!carne) return;
+
+            const pagas = carne.parcelas.filter(p => p.paga).length;
+            const total = carne.parcelas.length;
+
+            let modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;';
+            
+            let content = document.createElement('div');
+            content.className = 'card';
+            content.style.cssText = 'max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto;';
+            
+            let html = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>${carne.nome}</h2>
+                    <button onclick="this.closest('[style*=fixed]').remove()" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">Fechar</button>
+                </div>
+                <p><strong>Documento:</strong> ${carne.documento}</p>
+                <p><strong>Valor Total:</strong> R$ ${carne.valorTotal.toFixed(2)}</p>
+                <p><strong>Parcelas Pagas:</strong> ${pagas} de ${total}</p>
+                <hr style="margin: 20px 0;">
+                <h3 style="margin-bottom: 15px;">Parcelas</h3>
+            `;
+
+            carne.parcelas.forEach((parcela, index) => {
+                const status = getParcelaStatus(parcela);
+                const badgeClass = status === 'Quitado' ? 'badge-success' : status === 'Atrasado' ? 'badge-danger' : 'badge-warning';
+                
+                html += `
+                    <div class="parcela-item">
+                        <div class="parcela-info">
+                            <strong>Parcela ${index + 1}/${total}</strong><br>
+                            <span>Vencimento: ${formatDate(parcela.vencimento)}</span><br>
+                            <span>Valor: R$ ${parcela.valor.toFixed(2)}</span><br>
+                            <span class="badge ${badgeClass}">${status}</span>
+                            ${parcela.paga ? `<br><small>Pago em: ${formatDate(parcela.dataPagamento)}</small>` : ''}
+                        </div>
+                        <div class="parcela-actions">
+                            ${!parcela.paga ? 
+                                `<button onclick="darBaixa('${documento}', ${index})" style="background: #28a745; color: white;">✓ Dar Baixa</button>` :
+                                `<button onclick="desfazerBaixa('${documento}', ${index})" style="background: #ffc107; color: #333;">↶ Desfazer</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <hr style="margin: 20px 0;">
+                <button onclick="deleteCarne('${documento}')" class="btn btn-danger">🗑️ Excluir Carnê</button>
+            `;
+
+            content.innerHTML = html;
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+        }
+
+        // Dar baixa em parcela
+        function darBaixa(documento, parcelaIndex) {
+            const carne = carnesData.find(c => c.documento === documento);
+            if (!carne) return;
+
+            carne.parcelas[parcelaIndex].paga = true;
+            carne.parcelas[parcelaIndex].dataPagamento = new Date().toISOString().split('T')[0];
+            
+            saveData();
+            
+            // Fechar modal e reabrir
+            document.querySelector('[style*="fixed"]').remove();
+            viewCarne(documento);
+            renderResumo();
+        }
+
+        // Desfazer baixa
+        function desfazerBaixa(documento, parcelaIndex) {
+            const carne = carnesData.find(c => c.documento === documento);
+            if (!carne) return;
+
+            carne.parcelas[parcelaIndex].paga = false;
+            carne.parcelas[parcelaIndex].dataPagamento = null;
+            
+            saveData();
+            
+            // Fechar modal e reabrir
+            document.querySelector('[style*="fixed"]').remove();
+            viewCarne(documento);
+            renderResumo();
+        }
+
+        // Deletar carnê
+        function deleteCarne(documento) {
+            if (!confirm('Tem certeza que deseja excluir este carnê? Esta ação não pode ser desfeita.')) {
+                return;
+            }
+
+            carnesData = carnesData.filter(c => c.documento !== documento);
+            saveData();
+            
+            document.querySelector('[style*="fixed"]').remove();
+            renderAdminArea();
+        }
+
+        // Toggle formulário novo carnê
+        function toggleNovoCarne() {
+            const form = document.getElementById('formNovoCarne');
+            form.classList.toggle('hidden');
+        }
+
+        // Criar carnê
+        function criarCarne() {
+            const nome = document.getElementById('newNome').value.trim();
+            const doc = document.getElementById('newDoc').value.trim();
+            const senha = document.getElementById('newSenha').value;
+            const valor = parseFloat(document.getElementById('newValor').value);
+            const numParcelas = parseInt(document.getElementById('newParcelas').value);
+            const dataInicio = document.getElementById('newDataInicio').value;
+
+            if (!nome || !doc || !senha || !valor || !numParcelas || !dataInicio) {
+                alert('Preencha todos os campos');
+                return;
+            }
+
+            if (carnesData.find(c => c.documento === doc)) {
+                alert('Já existe um carnê para este documento');
+                return;
+            }
+
+            const valorParcela = valor / numParcelas;
+            const parcelas = [];
+
+            for (let i = 0; i < numParcelas; i++) {
+                const dataVenc = new Date(dataInicio);
+                dataVenc.setMonth(dataVenc.getMonth() + i);
+                
+                parcelas.push({
+                    vencimento: dataVenc.toISOString().split('T')[0],
+                    valor: valorParcela,
+                    paga: false,
+                    dataPagamento: null
+                });
+            }
+
+            const novoCarne = {
+                nome,
+                documento: doc,
+                senha,
+                valorTotal: valor,
+                parcelas
+            };
+
+            carnesData.push(novoCarne);
+            saveData();
+
+            // Limpar formulário
+            document.getElementById('newNome').value = '';
+            document.getElementById('newDoc').value = '';
+            document.getElementById('newSenha').value = '';
+            document.getElementById('newValor').value = '';
+            document.getElementById('newParcelas').value = '';
+            document.getElementById('newDataInicio').value = '';
+
+            toggleNovoCarne();
+            renderAdminArea();
+            alert('Carnê criado com sucesso!');
+        }
+
+        // Buscar pacientes
+        function buscarPacientes() {
+            const searchTerm = document.getElementById('searchInput').value;
+            renderPatientList(searchTerm);
+        }
+
+        // Obter status da parcela
+        function getParcelaStatus(parcela) {
+            if (parcela.paga) return 'Quitado';
+            const hoje = new Date();
+            const vencimento = new Date(parcela.vencimento);
+            return vencimento < hoje ? 'Atrasado' : 'Pendente';
+        }
+
+        // Formatar data
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        // Iniciar aplicação
+        init();
+    </script>
+</body>
+</html>
